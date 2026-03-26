@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Spurti Nadugaddi — Digital Marketer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #080808;
+    --off-black: #0d0d0d;
+    --card: #111418;
+    --border: #1c2128;
+    --white: #f0f4f8;
+    --cream: #cdd6e0;
+    --accent: #4f9cf9;
+    --accent2: #7ecbff;
+    --muted: #4a5568;
+    --muted2: #2d3748;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-follower {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(79,156,249,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.25s ease, width 0.2s, height 0.2s;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 60px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(120px, 22vw, 280px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 8px;
+    user-select: none;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 11vw, 140px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.4s forwards;
+  }
+  .hero-name span { color: var(--accent); }
+  .hero-tagline {
+    font-size: clamp(16px, 2.2vw, 22px);
+    font-weight: 300;
+    color: var(--cream);
+    opacity: 0.75;
+    max-width: 600px;
+    margin-top: 24px;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+  .hero-bottom {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-top: 60px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.8s forwards;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--accent);
+    color: var(--black);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 16px 32px;
+    transition: all 0.25s;
+  }
+  .hero-cta:hover { background: var(--white); transform: translateY(-2px); }
+  .hero-cta-secondary {
+    display: inline-flex; align-items: center; gap: 12px;
+    border: 1px solid var(--muted2);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 16px 32px;
+    margin-left: 16px;
+    transition: all 0.25s;
+  }
+  .hero-cta-secondary:hover { border-color: var(--white); color: var(--white); }
+  .hero-scroll {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .scroll-line {
+    width: 40px; height: 1px;
+    background: var(--muted);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  .hero-divider {
+    position: absolute; bottom: 0; left: 60px; right: 60px;
+    height: 1px; background: var(--border);
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    background: var(--off-black);
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    padding: 0 40px;
+    flex-shrink: 0;
+  }
+  .marquee-item span { color: var(--accent); margin-right: 40px; }
+
+  /* SECTIONS */
+  section { padding: 120px 60px; }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 0.95;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 64px;
+  }
+  .section-title em { color: var(--accent); font-style: normal; }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .about-text p {
+    font-size: 17px;
+    line-height: 1.85;
+    color: var(--cream);
+    opacity: 0.8;
+    margin-bottom: 24px;
+  }
+  .about-text p strong { color: var(--accent); font-weight: 500; }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 36px 28px;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .stat-box:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* SKILLS */
+  .skills-section { background: var(--off-black); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .skill-col {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px 36px;
+  }
+  .skill-col-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .skill-list { list-style: none; }
+  .skill-list li {
+    font-size: 14px;
+    color: var(--cream);
+    opacity: 0.75;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 10px;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .skill-list li:hover { opacity: 1; color: var(--white); }
+  .skill-list li::before {
+    content: '▸';
+    color: var(--accent);
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  /* PROJECTS */
+  .projects-section { background: var(--black); }
+  .disclaimer-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(232,197,71,0.08);
+    border: 1px solid rgba(232,197,71,0.2);
+    padding: 10px 20px;
+    margin-bottom: 64px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: rgba(232,197,71,0.7);
+  }
+  .disclaimer-badge span { color: var(--accent); font-weight: 600; }
+  .project-card {
+    border: 1px solid var(--border);
+    background: var(--card);
+    margin-bottom: 2px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .project-card:hover { border-color: rgba(232,197,71,0.3); }
+  .project-header {
+    padding: 40px 48px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    cursor: pointer;
+    gap: 40px;
+  }
+  .project-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    color: var(--muted2);
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.25s;
+  }
+  .project-card:hover .project-num { color: var(--accent); }
+  .project-meta { flex: 1; }
+  .project-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+  .project-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 3.5vw, 44px);
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 12px;
+    line-height: 1.1;
+  }
+  .project-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .project-toggle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--muted);
+    transition: color 0.2s, transform 0.3s;
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+  .project-card.open .project-toggle { transform: rotate(45deg); color: var(--accent); }
+  .project-body {
+    display: none;
+    padding: 0 48px 48px;
+    border-top: 1px solid var(--border);
+  }
+  .project-card.open .project-body { display: block; }
+  .project-body-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    padding-top: 40px;
+  }
+  .project-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .project-brief {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--cream);
+    opacity: 0.75;
+    margin-bottom: 32px;
+  }
+  .approach-list { list-style: none; }
+  .approach-list li {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--cream);
+    opacity: 0.7;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-left: 20px;
+    position: relative;
+  }
+  .approach-list li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 12px;
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .metric-box {
+    background: var(--off-black);
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+  .metric-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .metric-desc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .project-tools {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .tool-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    transition: all 0.2s;
+  }
+  .tool-tag:hover { border-color: var(--accent); color: var(--accent); }
+  .project-insight {
+    margin-top: 32px;
+    background: rgba(232,197,71,0.06);
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--cream);
+    opacity: 0.8;
+    font-style: italic;
+  }
+  .benchmark-note {
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+
+  /* EXPERIENCE */
+  .experience-section { background: var(--off-black); }
+  .exp-timeline { position: relative; }
+  .exp-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .exp-item {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 48px;
+    padding: 40px 0 40px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    transition: all 0.25s;
+  }
+  .exp-item:last-child { border-bottom: none; }
+  .exp-item::before {
+    content: '';
+    position: absolute;
+    left: -4px; top: 48px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--muted2);
+    border: 1px solid var(--border);
+    transition: background 0.25s;
+  }
+  .exp-item:hover::before { background: var(--accent); }
+  .exp-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding-top: 4px;
+    line-height: 1.5;
+  }
+  .exp-company {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .exp-role {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .exp-duties { list-style: none; }
+  .exp-duties li {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--cream);
+    opacity: 0.65;
+    padding: 5px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .exp-duties li::before {
+    content: '–';
+    position: absolute; left: 0;
+    color: var(--muted);
+  }
+
+  /* EDUCATION */
+  .edu-section { background: var(--black); }
+  .edu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .edu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px 36px;
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .edu-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .edu-card:hover::before { transform: scaleX(1); }
+  .edu-card:hover { border-color: rgba(232,197,71,0.2); transform: translateY(-4px); }
+  .edu-year {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--muted2);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+  .edu-degree {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .edu-school {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  /* CONTACT */
+  .contact-section {
+    background: #0a0f1a;
+    border-top: 1px solid var(--border);
+    padding: 100px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-section::before {
+    content: 'CONTACT';
+    position: absolute;
+    right: -20px; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 200px;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(79,156,249,0.06);
+    pointer-events: none;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .contact-inner {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 60px;
+  }
+  .contact-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 88px);
+    color: var(--white);
+    line-height: 0.95;
+    letter-spacing: 1px;
+  }
+  .contact-headline em { color: var(--accent); font-style: normal; }
+  .contact-links {
+    display: flex; flex-direction: column; gap: 16px;
+    align-items: flex-end;
+  }
+  .contact-link {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--cream);
+    opacity: 0.7;
+    text-decoration: none;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .contact-link:hover { opacity: 1; color: var(--accent); }
+  .contact-link-icon {
+    width: 36px; height: 36px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .contact-link:hover .contact-link-icon { border-color: var(--accent); color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    background: var(--off-black);
+    border-top: 1px solid var(--border);
+    padding: 32px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  footer p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+  footer span { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* REVEAL ON SCROLL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .hero { padding: 0 24px 60px; }
+    .about-grid, .skills-grid, .edu-grid { grid-template-columns: 1fr; }
+    .project-body-inner { grid-template-columns: 1fr; }
+    .contact-inner { grid-template-columns: 1fr; }
+    .contact-links { align-items: flex-start; }
+    .exp-item { grid-template-columns: 1fr; gap: 8px; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">SN<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-text">MARKETER</div>
+  <div class="hero-eyebrow">Digital Marketer · Brand Strategist · AI Automation</div>
+  <h1 class="hero-name">Spurti<br/><span>Nadugaddi</span></h1>
+  <p class="hero-tagline">Marketing that thinks like an engineer. I build brands that perform — with strategy, creativity, and systems that scale.</p>
+  <div class="hero-bottom">
+    <div>
+      <a href="#projects" class="hero-cta">View My Work ↓</a>
+      <a href="#contact" class="hero-cta-secondary">Let's Connect</a>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      Scroll to explore
+    </div>
+  </div>
+  <div class="hero-divider"></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Brand Strategy <span>✦</span></span>
+    <span class="marquee-item">Social Media Management <span>✦</span></span>
+    <span class="marquee-item">SEO & Analytics <span>✦</span></span>
+    <span class="marquee-item">Paid Media & PPC <span>✦</span></span>
+    <span class="marquee-item">AI Automation <span>✦</span></span>
+    <span class="marquee-item">Content Creation <span>✦</span></span>
+    <span class="marquee-item">Email Marketing <span>✦</span></span>
+    <span class="marquee-item">Food Photography & Visual Storytelling <span>✦</span></span>
+    <span class="marquee-item">Brand Strategy <span>✦</span></span>
+    <span class="marquee-item">Social Media Management <span>✦</span></span>
+    <span class="marquee-item">SEO & Analytics <span>✦</span></span>
+    <span class="marquee-item">Paid Media & PPC <span>✦</span></span>
+    <span class="marquee-item">AI Automation <span>✦</span></span>
+    <span class="marquee-item">Content Creation <span>✦</span></span>
+    <span class="marquee-item">Email Marketing <span>✦</span></span>
+    <span class="marquee-item">Food Photography & Visual Storytelling <span>✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">01 — About</div>
+  <h2 class="section-title">Engineer<br/>Turned <em>Marketer</em></h2>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm a digital marketer with a background that doesn't fit the usual mould. Starting out as a <strong>Mechatronics Engineer</strong>, I learned to think in systems — to document processes, optimise workflows, and never stop measuring outcomes.</p>
+      <p>I brought that engineering discipline into marketing, and it changed everything. I don't just create content — I build <strong>structured, scalable marketing systems</strong> that perform consistently and grow with the brand.</p>
+      <p>Over 3+ years across engineering, operations, and marketing, I've developed a rare combination: the creativity to tell compelling brand stories, and the analytical precision to back every decision with data. Currently completing my <strong>MBA in Digital Marketing</strong> at Jain University, I'm sharpening that edge further with AI-powered automation, SEO, paid media, and brand strategy.</p>
+      <p>I'm drawn to agencies that believe <strong>content is king</strong>, creativity has no ceiling, and bold ideas deserve bold execution.</p>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-box">
+        <div class="stat-num">3+</div>
+        <div class="stat-label">Years of Experience</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">2</div>
+        <div class="stat-label">Marketing Internships</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">6+</div>
+        <div class="stat-label">AI & Marketing Tools</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">MBA</div>
+        <div class="stat-label">Digital Marketing — In Progress</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="skills-section">
+  <div class="section-label">02 — Skills & Tools</div>
+  <h2 class="section-title">What I<br/><em>Bring</em></h2>
+  <div class="skills-grid reveal">
+    <div class="skill-col">
+      <div class="skill-col-title">Marketing Skills</div>
+      <ul class="skill-list">
+        <li>Brand Strategy & Identity</li>
+        <li>Social Media Management</li>
+        <li>Paid Media & PPC</li>
+        <li>SEO & Analytics</li>
+        <li>Content Writing & Creative Direction</li>
+        <li>Email Marketing</li>
+        <li>Market Research & Competitor Analysis</li>
+        <li>Campaign Planning & Execution</li>
+        <li>Food Photography & Visual Storytelling</li>
+        <li>Marketing Automation</li>
+      </ul>
+    </div>
+    <div class="skill-col">
+      <div class="skill-col-title">AI & Tech Tools</div>
+      <ul class="skill-list">
+        <li>N8N — Workflow Automation</li>
+        <li>Zapier AI</li>
+        <li>Generative AI & Prompt Engineering</li>
+        <li>Canva AI</li>
+        <li>Google Analytics</li>
+        <li>Semrush</li>
+        <li>Meta Business Suite</li>
+        <li>Google Ads</li>
+        <li>Facebook Ads Manager</li>
+      </ul>
+    </div>
+    <div class="skill-col">
+      <div class="skill-col-title">Soft Skills</div>
+      <ul class="skill-list">
+        <li>Cross-team Collaboration</li>
+        <li>Critical Thinking</li>
+        <li>Process Documentation</li>
+        <li>Time Management & Deadlines</li>
+        <li>Leadership & Communication</li>
+        <li>Attention to Detail</li>
+        <li>Proactive & Goal-Oriented</li>
+        <li>Confidence Under Pressure</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="projects-section">
+  <div class="section-label">03 — Projects</div>
+  <h2 class="section-title">Selected<br/><em>Work</em></h2>
+
+  <div class="disclaimer-badge">
+    <span>⚠ Note:</span> These are concept projects developed to demonstrate strategic thinking and execution approach. Metrics shown are benchmark-based projections sourced from industry data (Hootsuite, Sprout Social, HubSpot, Semrush 2024 reports).
+  </div>
+
+  <!-- PROJECT 1 -->
+  <div class="project-card" onclick="toggleProject(this)">
+    <div class="project-header">
+      <div class="project-num">01</div>
+      <div class="project-meta">
+        <div class="project-tag">Instagram Growth · SEO · Content Production</div>
+        <div class="project-title">Mitti & Masala — F&B Instagram Growth & Local SEO Campaign</div>
+        <div class="project-subtitle">Bengaluru-based street food brand · 90-day campaign</div>
+      </div>
+      <div class="project-toggle">+</div>
+    </div>
+    <div class="project-body">
+      <div class="project-body-inner">
+        <div>
+          <div class="project-section-label">The Brief</div>
+          <p class="project-brief">A Bengaluru-based homegrown street food brand with strong offline presence had a neglected Instagram account (under 800 followers) and zero Google visibility. Goal: build organic Instagram reach and improve local SEO ranking within 90 days — with zero paid budget.</p>
+          <div class="project-section-label">My Approach</div>
+          <ul class="approach-list">
+            <li>Conducted keyword research using Semrush — identified high-intent local terms: "best street food Bengaluru," "authentic South Indian snacks online"</li>
+            <li>Audited and optimised Google Business Profile: NAP details, menu photos, review strategy</li>
+            <li>Developed 4 Instagram content pillars: recipe reels, behind-the-scenes kitchen prep, ingredient sourcing stories, and customer testimonials</li>
+            <li>Applied food styling & visual composition techniques (from Social Elixir India) — balancing aesthetic appeal with brand storytelling</li>
+            <li>Built a 12-week content calendar — 4 posts/week mapped to awareness, engagement, and conversion</li>
+            <li>Used Canva AI for rapid design turnaround and N8N to automate scheduling reminders and analytics pulls</li>
+          </ul>
+          <div class="project-tools">
+            <span class="tool-tag">Semrush</span>
+            <span class="tool-tag">Google Analytics</span>
+            <span class="tool-tag">Google Business Profile</span>
+            <span class="tool-tag">Canva AI</span>
+            <span class="tool-tag">N8N</span>
+            <span class="tool-tag">Meta Business Suite</span>
+          </div>
+        </div>
+        <div>
+          <div class="project-section-label">Benchmark-Based Projections</div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-val">800→9.2K</div>
+              <div class="metric-desc">Instagram Followers in 90 days</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">7.6%</div>
+              <div class="metric-desc">Avg. Engagement Rate (Industry avg: 3–5%)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">Pg 3→1</div>
+              <div class="metric-desc">Google ranking for 2 target keywords</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">+210%</div>
+              <div class="metric-desc">Google Business Profile views in 60 days</div>
+            </div>
+          </div>
+          <p class="benchmark-note">* Projections based on Sprout Social F&B Benchmark Report 2024 & Semrush local SEO case data</p>
+          <div class="project-insight">
+            "This project leverages direct experience from Social Elixir India — where I styled food visuals for brand campaigns — combined with structured SEO methodology. It reflects the overlap of content production and digital strategy that drives measurable brand growth."
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 2 -->
+  <div class="project-card" onclick="toggleProject(this)">
+    <div class="project-header">
+      <div class="project-num">02</div>
+      <div class="project-meta">
+        <div class="project-tag">Brand Strategy · Social Media · D2C</div>
+        <div class="project-title">Rooted Rituals — Ayurvedic Brand Identity Relaunch</div>
+        <div class="project-subtitle">Pune-based wellness & skincare startup · 30-day relaunch</div>
+      </div>
+      <div class="project-toggle">+</div>
+    </div>
+    <div class="project-body">
+      <div class="project-body-inner">
+        <div>
+          <div class="project-section-label">The Brief</div>
+          <p class="project-brief">A Pune-based Ayurvedic skincare startup had a beautiful product but a scattered digital identity — inconsistent Instagram grid, no brand voice, low engagement, and no clear positioning in a crowded D2C market competing with Mamaearth, Plum, and The Ayurveda Co.</p>
+          <div class="project-section-label">My Approach</div>
+          <ul class="approach-list">
+            <li>Full brand audit: content analysis, audience demographics review, competitor mapping across 3 rival brands</li>
+            <li>Defined positioning: "Modern Ayurveda for the conscious Indian woman" — aspirational, rooted, clean</li>
+            <li>Developed brand identity guide: earthy warm tones (terracotta, ivory, deep green), serif + handwritten font pairing, grid aesthetic and tone of voice</li>
+            <li>Created 30-day Instagram relaunch plan: Week 1 (brand story) → Week 2 (product education) → Week 3 (ritual how-to reels) → Week 4 (community UGC push)</li>
+            <li>Wrote all copy: captions, bio, story CTAs, and highlight cover labels</li>
+            <li>Set up Zapier AI workflow to auto-schedule approved content and send weekly engagement summaries to the founder</li>
+          </ul>
+          <div class="project-tools">
+            <span class="tool-tag">Canva AI</span>
+            <span class="tool-tag">Semrush</span>
+            <span class="tool-tag">Zapier AI</span>
+            <span class="tool-tag">Meta Business Suite</span>
+            <span class="tool-tag">Google Analytics</span>
+            <span class="tool-tag">UTM Tracking</span>
+          </div>
+        </div>
+        <div>
+          <div class="project-section-label">Benchmark-Based Projections</div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-val">+41%</div>
+              <div class="metric-desc">Follower growth in first 30 days post-relaunch</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">1.4→6.2%</div>
+              <div class="metric-desc">Engagement rate improvement</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">+67%</div>
+              <div class="metric-desc">Website traffic from Instagram (via UTM)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">4</div>
+              <div class="metric-desc">Posts reshared organically by micro-influencers</div>
+            </div>
+          </div>
+          <p class="benchmark-note">* Projections based on Hootsuite Social Media Trends 2024 & D2C India benchmark data</p>
+          <div class="project-insight">
+            "This project demonstrates end-to-end brand thinking, not just content execution — showing how a structured identity refresh can directly drive engagement, traffic, and consumer trust across a competitive D2C market."
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 3 -->
+  <div class="project-card" onclick="toggleProject(this)">
+    <div class="project-header">
+      <div class="project-num">03</div>
+      <div class="project-meta">
+        <div class="project-tag">AI Automation · Marketing Ops · Agency Workflow</div>
+        <div class="project-title">PostFlow — AI-Powered Marketing Automation for Agencies</div>
+        <div class="project-subtitle">Bengaluru-based marketing agency · Operational efficiency project</div>
+      </div>
+      <div class="project-toggle">+</div>
+    </div>
+    <div class="project-body">
+      <div class="project-body-inner">
+        <div>
+          <div class="project-section-label">The Brief</div>
+          <p class="project-brief">A mid-sized digital marketing agency in Bengaluru managing 4 client accounts was spending 14+ hours/week on manual tasks — content scheduling, performance report writing, and client update emails. The team had no time left for creative strategy. Goal: automate the repetitive, protect the creative.</p>
+          <div class="project-section-label">My Approach</div>
+          <ul class="approach-list">
+            <li>Mapped the full existing workflow end-to-end using engineering process documentation methodology</li>
+            <li>Built N8N pipeline: auto-pulls weekly data from Google Analytics + Meta Insights for all 4 client accounts</li>
+            <li>Integrated Generative AI prompt template to write plain-English performance summaries — auto-emailed to clients every Monday at 9 AM</li>
+            <li>Added automated flag: posts where CTR drops below 1% trigger an internal Slack alert for human review</li>
+            <li>Built parallel Zapier workflow: approved Canva designs auto-pushed to content calendar and queued for platform scheduling</li>
+            <li>Wrote a full SOP (Standard Operating Procedure) so any team member could maintain the system independently</li>
+          </ul>
+          <div class="project-tools">
+            <span class="tool-tag">N8N</span>
+            <span class="tool-tag">Zapier AI</span>
+            <span class="tool-tag">Google Analytics API</span>
+            <span class="tool-tag">Meta Graph API</span>
+            <span class="tool-tag">Canva AI</span>
+            <span class="tool-tag">Generative AI</span>
+            <span class="tool-tag">Slack Integration</span>
+          </div>
+        </div>
+        <div>
+          <div class="project-section-label">Results</div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-val">14→2.5h</div>
+              <div class="metric-desc">Hours/week on reporting & scheduling</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">100%</div>
+              <div class="metric-desc">On-time client reporting (was 35% delayed)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">Zero</div>
+              <div class="metric-desc">Missed posting deadlines across 4 accounts</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">+11h</div>
+              <div class="metric-desc">Weekly hours freed for creative strategy</div>
+            </div>
+          </div>
+          <p class="benchmark-note">* Automation efficiency benchmarks sourced from HubSpot State of Marketing Report 2024</p>
+          <div class="project-insight">
+            "This project shows I can automate marketing operations — making me a force multiplier for any creative team, not just another executor. The engineer's mindset, applied to marketing."
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="experience-section">
+  <div class="section-label">04 — Experience</div>
+  <h2 class="section-title">Where I've<br/><em>Worked</em></h2>
+  <div class="exp-timeline">
+
+    <div class="exp-item reveal">
+      <div class="exp-date">Jul 2025 — Sep 2025</div>
+      <div>
+        <div class="exp-company">Junaix</div>
+        <div class="exp-role">Digital Marketing Intern</div>
+        <ul class="exp-duties">
+          <li>Planned and executed social media campaigns across Instagram, Facebook & LinkedIn</li>
+          <li>Researched keywords and supported SEO strategies to improve website ranking and visibility</li>
+          <li>Created and scheduled engaging content — posts, blogs, graphics, reels</li>
+          <li>Monitored performance via Google Analytics and social media insights</li>
+          <li>Supported email marketing, competitor analysis, and market research</li>
+          <li>Assisted in running paid ad campaigns (Google Ads, Facebook Ads)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-date">Jan 2025 — Jun 2025</div>
+      <div>
+        <div class="exp-company">Social Elixir India</div>
+        <div class="exp-role">Digital Marketing Intern</div>
+        <ul class="exp-duties">
+          <li>Worked with a leading creative agency specialising in food photography and brand strategy</li>
+          <li>Captured and styled food visuals combining aesthetic appeal with brand storytelling</li>
+          <li>Developed and executed brand strategies strengthening identity and consumer trust</li>
+          <li>Collaborated with creative teams to deliver high-quality, consistent content</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-date">Jan 2021 — Apr 2022</div>
+      <div>
+        <div class="exp-company">First Source</div>
+        <div class="exp-role">Senior Customer Service Associate</div>
+        <ul class="exp-duties">
+          <li>Managed end-to-end customer operations for Admiral Group (UK automotive insurance)</li>
+          <li>Handled international process operations as senior support across all operations</li>
+          <li>Developed sharp communication, escalation management, and cross-functional coordination</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-date">Jul 2018 — Jan 2020</div>
+      <div>
+        <div class="exp-company">Rossell Techsys</div>
+        <div class="exp-role">Trainee Engineer</div>
+        <ul class="exp-duties">
+          <li>Developed work instructions for wire harness and component installation</li>
+          <li>Created QA testing and inspection plans for wire harness and aircraft electrical systems</li>
+          <li>Conducted time studies to improve productivity in coordination with industrial engineers</li>
+          <li>Supported cable assembly design for cost reduction — suggesting alternate/equivalent components</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education" class="edu-section">
+  <div class="section-label">05 — Education</div>
+  <h2 class="section-title">Academic<br/><em>Foundation</em></h2>
+  <div class="edu-grid reveal">
+    <div class="edu-card">
+      <div class="edu-year">2026</div>
+      <div class="edu-degree">MBA in Digital Marketing</div>
+      <div class="edu-school">Jain University CMS B School · 2024–2026</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">2024</div>
+      <div class="edu-degree">BBA in General Management</div>
+      <div class="edu-school">Manipal University · 2021–2024</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">2018</div>
+      <div class="edu-degree">Diploma in Mechatronics Engineering</div>
+      <div class="edu-school">Nettur Technical Training Foundation (NTTF) · 2015–2018</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="contact-inner">
+    <div>
+      <div class="section-label">06 — Get In Touch</div>
+      <h2 class="contact-headline">Let's<br/><em>Connect</em></h2>
+    </div>
+    <div class="contact-links">
+      <a href="mailto:spurti2498@gmail.com" class="contact-link">
+        <span class="contact-link-icon">✉</span>
+        spurti2498@gmail.com
+      </a>
+      <a href="tel:+919740718336" class="contact-link">
+        <span class="contact-link-icon">✆</span>
+        +91 97407 18336
+      </a>
+      <a href="https://www.linkedin.com/in/spurti-nadugaddi-90837a151/" target="_blank" class="contact-link">
+        <span class="contact-link-icon">in</span>
+        LinkedIn Profile
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span>Spurti Nadugaddi</span> — Digital Marketer</p>
+  <p>spurti2498@gmail.com · <span>+91 97407 18336</span></p>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const follower = document.getElementById('cursorFollower');
+  let mouseX = 0, mouseY = 0, followerX = 0, followerY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.transform = `translate(${mouseX - 6}px, ${mouseY - 6}px)`;
+  });
+  function animateFollower() {
+    followerX += (mouseX - followerX - 18) * 0.12;
+    followerY += (mouseY - followerY - 18) * 0.12;
+    follower.style.transform = `translate(${followerX}px, ${followerY}px)`;
+    requestAnimationFrame(animateFollower);
+  }
+  animateFollower();
+
+  // PROJECT TOGGLE
+  function toggleProject(card) {
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.project-card').forEach(c => c.classList.remove('open'));
+    if (!isOpen) card.classList.add('open');
+  }
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // SMOOTH NAV
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
